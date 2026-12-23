@@ -1,0 +1,65 @@
+plugins {
+    id 'java-library'
+    id 'application'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 17
+}
+
+application {
+    mainClass = 'com.logixprime.sim.cli.SimCliRunner'
+}
+
+dependencies {
+    testImplementation platform("org.junit:junit-bom:${junitVersion}")
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
+    testLogging {
+        events 'passed', 'skipped', 'failed'
+        exceptionFormat 'full'
+    }
+}
+
+// Enforce Phase 1 architectural rule: sim/ has zero libGDX or Android imports.
+tasks.register('verifySimIsolation') {
+    group = 'verification'
+    description = 'Verifies that sim/ contains no Android, libGDX, or system-clock calls.'
+    doLast {
+        def forbidden = [
+            ~/^\s*import\s+android\./,
+            ~/^\s*import\s+androidx\./,
+            ~/^\s*import\s+com\.badlogic\.gdx\./,
+            ~/System\.currentTimeMillis\s*\(/,
+            ~/System\.nanoTime\s*\(/,
+            ~/LocalDate\.now\s*\(/,
+            ~/LocalDateTime\.now\s*\(/,
+            ~/Instant\.now\s*\(/
+        ]
+        def srcDir = file('src/main/java')
+        def violations = []
+        fileTree(srcDir).matching { include '**/*.java' }.each { f ->
+            f.readLines().eachWithIndex { line, idx ->
+                forbidden.each { pattern ->
+                    if (line =~ pattern) {
+                        violations << "${f.path}:${idx + 1}: ${line.trim()}"
+                    }
+                }
+            }
+        }
+        if (!violations.isEmpty()) {
+            throw new GradleException("sim/ isolation violations found:\n" + violations.join('\n'))
+        }
+    }
+}
+
+check.dependsOn verifySimIsolation

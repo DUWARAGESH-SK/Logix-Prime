@@ -1,0 +1,20 @@
+plugins {
+    id 'base'
+}
+
+allprojects {
+    group = 'com.logixprime'
+    version = '0.1.0-phase1'
+
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+subprojects {
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        options.compilerArgs += ['-Xlint:unchecked', '-Xlint:deprecation']
+    }
+}

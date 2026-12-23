@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "note": "Starter goods catalog matching Phase 1 simulation defaults.",
+  "goods": [
+    { "id": "P-GRAIN", "name": "Grain", "holdingCostPerUnitPerDayMinor": 2 },
+    { "id": "P-STEEL", "name": "Steel", "holdingCostPerUnitPerDayMinor": 5 },
+    { "id": "P-ELEC", "name": "Electronics", "holdingCostPerUnitPerDayMinor": 10 }
+  ]
+}

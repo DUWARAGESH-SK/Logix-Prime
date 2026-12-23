@@ -1,0 +1,12 @@
+rootProject.name = 'logix-prime'
+
+include ':sim'
+include ':core'
+
+// Android module is ready for Phase 2 / Android Studio.
+// Include it explicitly with -PincludeAndroid=true or when an Android SDK is configured in local.properties.
+def includeAndroid = (providers.gradleProperty('includeAndroid').orNull ?: 'false').toBoolean()
+def localProps = new File(rootDir, 'local.properties')
+if (includeAndroid || localProps.exists()) {
+    include ':android'
+}
